@@ -1,23 +1,35 @@
 import logo from './logo.svg';
 import './App.css';
-
+import React, { useEffect, useState } from 'react';
 function App() {
+const [messages, setMessages] = useState([]);
+
+  useEffect(() => {
+    const eventSource = new EventSource('http://localhost:9000/api/v1/events');
+
+  eventSource.onmessage = (event) => {
+    setMessages((prev) => [...prev, event.data]);
+  };
+
+  eventSource.onerror = (err) => {
+    console.error('EventSource failed:', err);
+    eventSource.close();
+  };
+
+  return () => {
+    eventSource.close();
+  };
+}, []);
+
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h2>Modulator Server-Sent Events</h2>
+      <ul>
+        {messages.map((msg, index) => (
+          <li key={index}>{msg}</li>
+        ))}
+      </ul>
     </div>
   );
 }
